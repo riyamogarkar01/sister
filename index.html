@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sorry Di! ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;600&family=Noto+Sans+Marathi:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #d63384;
+            --glass: rgba(255, 255, 255, 0.2);
+            --yes-size: 1rem;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+            height: 100vh; width: 100vw;
+            font-family: 'Poppins', 'Noto Sans Marathi', sans-serif;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+
+        /* --- Dashboard --- */
+        #dashboard {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-radius: 30px; padding: 35px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(214, 51, 132, 0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            max-width: 450px; width: 90%; z-index: 10;
+        }
+
+        h1 { font-family: 'Dancing Script', cursive; color: var(--primary); font-size: 2.8rem; margin: 0 0 10px 0; }
+        p { color: #6d4c41; font-size: 0.9rem; margin-bottom: 25px; }
+
+        .btn-stack { display: flex; flex-direction: column; gap: 12px; }
+
+        .sorry-btn {
+            background: white; border: none; padding: 14px; border-radius: 12px;
+            cursor: pointer; font-weight: 600; color: #444;
+            transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .sorry-btn:hover { background: var(--primary); color: white; transform: scale(1.03); }
+
+        /* --- Full Screen Screens --- */
+        .full-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #fff; display: none;
+            flex-direction: column; justify-content: center;
+            align-items: center; z-index: 20; text-align: center; padding: 25px;
+            box-sizing: border-box;
+        }
+
+        .message-text {
+            font-family: 'Noto Sans Marathi', sans-serif;
+            font-size: 1.2rem; line-height: 1.8; color: #444; margin-bottom: 30px;
+            animation: fadeIn 0.8s ease; white-space: pre-line;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .back-btn {
+            background: #f8f9fa; border: 1px solid #ddd; padding: 10px 25px;
+            border-radius: 50px; cursor: pointer; color: #888; transition: 0.3s;
+            margin-top: 20px;
+        }
+        .back-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* --- Decision Logic Styling --- */
+        .decision-btns { display: flex; gap: 20px; position: relative; width: 100%; justify-content: center; margin-top: 30px;}
+        
+        #yes-btn {
+            background: #4caf50; color: white; border: none;
+            padding: 10px 25px; border-radius: 50px; font-weight: bold;
+            cursor: pointer; transition: all 0.2s ease;
+            font-size: var(--yes-size);
+        }
+        
+        #no-btn {
+            background: #f44336; color: white; border: none;
+            padding: 10px 25px; border-radius: 50px; font-weight: bold;
+            cursor: pointer; position: absolute; transition: all 0.2s ease;
+        }
+
+        /* --- Scratch Card Styling --- */
+        #scratch-container {
+            position: relative; width: 300px; height: 300px;
+            margin: 20px auto; border-radius: 15px; overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        /* Is section ko apne code mein replace karo */
+#photo-under-scratch {
+    width: 100%;
+    height: 100%;
+    background-image: url('me.jpeg'); 
+    background-size: contain; /* 'cover' ki jagah 'contain' try karo agar photo badi hai */
+    background-repeat: no-repeat;
+    background-position: center;
+    background-color: #fff; /* Agar photo load na ho toh white base rahega */
+}
+        
+        #scratch-canvas { position: absolute; top: 0; left: 0; cursor: crosshair; z-index: 2; }
+
+        .heart { position: absolute; color: var(--primary); animation: fall 3s linear forwards; pointer-events: none; z-index: 100; }
+        @keyframes fall { to { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div id="dashboard">
+        <h1>Sorry Di! 🥺</h1>
+        <p>Your annoying sibling is asking for forgiveness...</p>
+        
+        <div class="btn-stack">
+            <button class="sorry-btn" onclick="showScreen('message-screen', 0)"><span>💌</span> My Sincere Letter</button>
+            <button class="sorry-btn" onclick="showScreen('message-screen', 1)"><span>🌟</span> Why You're the Best</button>
+            <button class="sorry-btn" onclick="showScreen('message-screen', 2)"><span>🍕</span> The Peace Offering</button>
+            <button class="sorry-btn" onclick="showScreen('message-screen', 3)"><span>🤗</span> Virtual Hug</button>
+            <button class="sorry-btn" onclick="showScreen('decision-screen')"><span>❓</span> Your Decision</button>
+        </div>
+    </div>
+
+    <div id="message-screen" class="full-screen">
+        <div id="display-text" class="message-text"></div>
+        <button class="back-btn" onclick="goBack()">Close Message</button>
+    </div>
+
+    <div id="decision-screen" class="full-screen">
+        <h2 style="font-family: 'Dancing Script', cursive; font-size: 3rem; color: #d63384;">Will you forgive me, Di? 🥺</h2>
+        <div class="decision-btns">
+            <button id="yes-btn" onclick="showSurprise()">Yes</button>
+            <button id="no-btn" onmouseover="moveNo()" onclick="moveNo()">No</button>
+        </div>
+        <button class="back-btn" onclick="goBack()">Back</button>
+    </div>
+
+    <div id="surprise-screen" class="full-screen">
+        <h1 style="font-family: 'Dancing Script', cursive; font-size: 3.5rem; color: #4caf50;">YAYYY! ❤️</h1>
+        <p style="color: #333; font-weight: bold; margin-bottom: 5px;">You made the right choice! Here's a surprise...</p>
+        <p style="color: #666; font-size: 0.8rem; margin-top: 0;">(Scratch the card below)</p>
+        
+        <div id="scratch-container">
+            <div id="photo-under-scratch"></div>
+            <canvas id="scratch-canvas" width="300" height="300"></canvas>
+        </div>
+        <button class="back-btn" onclick="location.reload()">Reset Everything</button>
+    </div>
+
+    <script>
+        const messages = [
+            `राग तुझा हा नको असा, आता जरा हस ना ग,
+चूक झाली माझी मोठी, चिडचिड आता थांबव ना ग.
+भांडण आपलं नेहमीचंच, पण अबोला हा नकोसा,
+तुझ्याशिवाय घर कसं, वाटतंय अगदी कोरडं-रुखा.
+वेडी आहे मी तुझी बहीण, तुला तर सारं कळतं,
+तुझ्या रागीट चेहऱ्याकडे बघून, मन मात्र सारखं जळतं.
+सॉरी म्हणते धरून कान, आता तरी मानून घे,
+मिठ्ठी मारून जोरात मला, सगळं काही विसरून घे ❤️`,
+            
+            "भलेही आपण कितीही भांडलो, तरी तू या जगातील सर्वात भारी बहीण आहेस. तू माझी बेस्ट फ्रेंड आणि माझी गाईड आहेस. लव्ह यू दी! ✨",
+            
+            `<div style="margin-bottom:15px;">चल आता राग सोडून दे, तुझी आवडती चॉकलेट माझ्याकडून नक्की! 🍫</div>
+             <img src="https://images.unsplash.com/photo-1549007994-cb92caebd54b?auto=format&fit=crop&w=300" 
+                  style="width:70%; border-radius:15px; box-shadow: 0 10px 20px rgba(0,0,0,0.1);" alt="Chocolates">`,
+            
+            "Sending you the tightest hug ever! आता तरी हस? 💖🫂"
+        ];
+
+        let yesScale = 1;
+
+        function showScreen(screenId, msgIndex = null) {
+            // Hide dashboard
+            document.getElementById('dashboard').style.display = 'none';
+            // Show selected screen
+            const screen = document.getElementById(screenId);
+            screen.style.display = 'flex';
+            
+            if (msgIndex !== null) {
+                const display = document.getElementById('display-text');
+                display.innerHTML = messages[msgIndex];
+                
+                // Typography adjustments
+                if(msgIndex === 0) { display.style.fontFamily = "'Noto Sans Marathi', sans-serif"; display.style.fontSize = "1.1rem"; display.style.fontWeight = "600"; }
+                else if (msgIndex === 2) { display.style.fontFamily = "'Poppins', sans-serif"; display.style.fontSize = "1rem"; }
+                else { display.style.fontFamily = "'Poppins', sans-serif"; display.style.fontSize = "1.3rem"; }
+
+                if(msgIndex === 0 || msgIndex === 3) startHearts();
+            }
+        }
+
+        function goBack() {
+            const screens = document.querySelectorAll('.full-screen');
+            screens.forEach(s => s.style.display = 'none');
+            document.getElementById('dashboard').style.display = 'block';
+        }
+
+        /* --- Decision Logic --- */
+        function moveNo() {
+            const noBtn = document.getElementById('no-btn');
+            const yesBtn = document.getElementById('yes-btn');
+            
+            // Move No Button Randomly
+            // Calculation guarantees it stays on screen
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+
+            // Grow Yes Button
+            yesScale += 0.2;
+            yesBtn.style.transform = `scale(${yesScale})`;
+        }
+
+        function showSurprise() {
+            goBack(); // Close decision screen
+            document.getElementById('dashboard').style.display = 'none'; // Ensure dashboard stays hidden
+            document.getElementById('surprise-screen').style.display = 'flex';
+            initScratchCard();
+        }
+
+        /* --- Scratch Card Logic --- */
+       function initScratchCard() {
+    const canvas = document.getElementById('scratch-canvas');
+    const ctx = canvas.getContext('2d');
+    
+    // Canvas reset aur silver color
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#C0C0C0'; 
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // "Scratch here" text ko thoda bada aur center mein karte hain
+    ctx.fillStyle = '#666'; 
+    ctx.font = "bold 20px Poppins";
+    ctx.textAlign = "center";
+    ctx.fillText("SCRATCH FOR SURPRISE 🎁", 150, 150);
+
+            let isDrawing = false;
+
+            function scratch(e) {
+                if(!isDrawing) return;
+                
+                const rect = canvas.getBoundingClientRect();
+                const x = (e.clientX || e.touches[0].clientX) - rect.left;
+                const y = (e.clientY || e.touches[0].clientY) - rect.top;
+                
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath();
+                ctx.arc(x, y, 25, 0, Math.PI * 2); // Size of the scratch
+                ctx.fill();
+            }
+
+            // Mouse Events
+            canvas.addEventListener('mousedown', () => isDrawing = true);
+            canvas.addEventListener('mouseup', () => isDrawing = false);
+            canvas.addEventListener('mousemove', scratch);
+
+            // Touch Events (Mobile)
+            canvas.addEventListener('touchstart', (e) => { isDrawing = true; scratch(e); });
+            canvas.addEventListener('touchend', () => isDrawing = false);
+            canvas.addEventListener('touchmove', scratch);
+        }
+
+        function startHearts() {
+            for(let i=0; i<30; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.innerHTML = '❤️';
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.top = '-20px';
+                    heart.style.fontSize = Math.random() * 15 + 15 + 'px';
+                    document.body.appendChild(heart);
+                    setTimeout(() => heart.remove(), 3000);
+                }, i * 100);
+            }
+        }
+    </script>
+</body>
+</html>
